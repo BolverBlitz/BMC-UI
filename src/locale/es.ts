@@ -346,6 +346,12 @@ const translations = {
     qosPending: "Prueba QoS pendiente ({{seconds}}s).",
     unlimited: "Sin límite",
     qosHint: "7 es la prioridad máxima.",
+    qosPauseWarning:
+      "Si un nodo sigue enviando por encima del límite, las tramas de pausa del switch pueden bloquear el enlace. Esto afecta sobre todo al tráfico UDP sostenido. TCP suele ajustar su velocidad de envío. Si el enlace se vuelve inestable, quite el límite o desactive las tramas de pausa en el nodo afectado con este comando.",
+    qosLowUplinkWarning:
+      "Un límite inferior a 10 Mbit/s en GE0 o GE1 puede impedir el acceso remoto al BMC. Cero significa sin límite.",
+    qosLowUplinkAccept:
+      "Entiendo el riesgo y quiero probar este límite bajo del enlace.",
   },
   switchConfig: {
     badgeFilteringOn: "Filtrado VLAN activado",

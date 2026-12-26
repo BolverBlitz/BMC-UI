@@ -345,6 +345,12 @@ const translations = {
     unlimited: "Unbegrenzt",
     qosHint:
       "Bei Auslastung hat 7 Vorrang vor 0. Ohne Bestätigung werden Änderungen nach 120 Sekunden zurückgesetzt.",
+    qosPauseWarning:
+      "Wenn ein Node dauerhaft schneller sendet, als das Limit erlaubt, können Pause-Frames des Switches die Verbindung blockieren. Das betrifft vor allem UDP-Verkehr. TCP passt seine Senderate meist an. Bei Verbindungsproblemen das Limit aufheben oder Pause-Frames auf dem betroffenen Node mit folgendem Befehl deaktivieren.",
+    qosLowUplinkWarning:
+      "Ein Limit unter 10 Mbit/s auf GE0 oder GE1 kann den Fernzugriff auf das BMC unterbrechen. 0 bedeutet unbegrenzt.",
+    qosLowUplinkAccept:
+      "Ich verstehe das Risiko und möchte dieses niedrige Uplink-Limit testen.",
   },
   switchConfig: {
     badgeFilteringOn: "VLAN-Filter an",

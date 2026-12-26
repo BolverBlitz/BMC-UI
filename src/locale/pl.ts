@@ -343,6 +343,12 @@ const translations = {
     qosPending: "Test QoS trwa ({{seconds}}s).",
     unlimited: "Bez limitu",
     qosHint: "Priorytet 7 jest najwyższy.",
+    qosPauseWarning:
+      "Jeśli węzeł stale wysyła dane powyżej limitu, ramki pauzy z przełącznika mogą zablokować łącze. Dotyczy to zwłaszcza ciągłego ruchu UDP. TCP zwykle dostosowuje szybkość wysyłania. Jeśli łącze staje się niestabilne, usuń limit lub wyłącz ramki pauzy na danym węźle za pomocą poniższego polecenia.",
+    qosLowUplinkWarning:
+      "Limit poniżej 10 Mbit/s na GE0 lub GE1 może odciąć zdalny dostęp do BMC. Zero oznacza brak limitu.",
+    qosLowUplinkAccept:
+      "Rozumiem ryzyko i chcę przetestować ten niski limit łącza.",
   },
   switchConfig: {
     title: "Przełącznik",

@@ -334,6 +334,12 @@ const translations = {
     qosPending: "QoS-test loopt ({{seconds}}s).",
     unlimited: "Onbeperkt",
     qosHint: "Prioriteit 7 is het hoogst.",
+    qosPauseWarning:
+      "Als een node boven de limiet blijft verzenden, kunnen pauzeframes van de switch de verbinding blokkeren. Dit treft vooral aanhoudend UDP-verkeer. TCP past de verzendsnelheid meestal aan. Verwijder bij een instabiele verbinding de limiet of schakel pauzeframes op de betrokken node uit met deze opdracht.",
+    qosLowUplinkWarning:
+      "Een limiet onder 10 Mbit/s op GE0 of GE1 kan de externe toegang tot de BMC blokkeren. Nul betekent onbeperkt.",
+    qosLowUplinkAccept:
+      "Ik begrijp het risico en wil deze lage uplinklimiet testen.",
   },
   switchConfig: {
     badgeFilteringOn: "VLAN-filter aan",

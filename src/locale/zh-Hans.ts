@@ -337,6 +337,11 @@ const translations = {
     qosPending: "QoS 测试进行中（{{seconds}} 秒）。",
     unlimited: "不限速",
     qosHint: "7 为最高优先级。",
+    qosPauseWarning:
+      "如果节点持续以超过限速的速率发送数据，交换机发出的暂停帧可能导致链路停滞，尤其是持续的 UDP 流量。TCP 通常会调整发送速率。如果链路不稳定，请取消限速，或在受影响的节点上运行以下命令禁用暂停帧。",
+    qosLowUplinkWarning:
+      "GE0 或 GE1 上低于 10 Mbit/s 的限速可能导致无法远程访问 BMC。0 表示不限速。",
+    qosLowUplinkAccept: "我了解此风险，并要测试这个低速上行限制。",
   },
   switchConfig: {
     title: "交换机",

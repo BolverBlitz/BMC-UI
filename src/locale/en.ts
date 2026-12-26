@@ -477,6 +477,12 @@ const translations = {
     qosPending: "QoS test is pending ({{seconds}}s).",
     unlimited: "Unlimited",
     qosHint: "Priority 7 is highest.",
+    qosPauseWarning:
+      "If a node keeps sending above the limit, pause frames from the switch can stall the link. Sustained UDP traffic is especially vulnerable. TCP usually adjusts its sending rate. If the link becomes unstable, remove the limit or disable pause frames on the affected node with this command.",
+    qosLowUplinkWarning:
+      "A limit below 10 Mbit/s on GE0 or GE1 can cut off remote access to the BMC. Zero means unlimited.",
+    qosLowUplinkAccept:
+      "I understand the risk and want to test this low uplink limit.",
   },
   switchConfig: {
     title: "Switch",

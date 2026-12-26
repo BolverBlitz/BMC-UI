@@ -4,14 +4,14 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useAxiosWithAuth } from "@/lib/api/_core";
 import { type QosPort, useQos } from "@/lib/api/metrics";
+import {
+  hasLowUplinkRate,
+  type QosDraft,
+  qosTestBody,
+} from "@/lib/api/qosPolicy";
 import { cn } from "@/lib/utils";
-interface Row {
-  name: string;
-  ingress: string;
-  egress: string;
-  priority: number;
-}
-function display(p: QosPort): Row {
+
+function display(p: QosPort): QosDraft {
   return {
     ...p,
     ingress: p.ingress ? String(p.ingress / 1000) : "",
@@ -26,26 +26,24 @@ const valid = (v: string) => {
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 && n <= 1000;
 };
-// The API uses integer kbit/s. Reserve zero for an empty or unlimited rate.
-function toKbit(value: string) {
-  const rate = Number(value);
-  return rate > 0 ? Math.max(1, Math.round(rate * 1000)) : 0;
-}
 export function SwitchQos() {
   const { t } = useTranslation();
   const query = useQos(true);
   const api = useAxiosWithAuth();
-  const [draft, setDraft] = useState<Row[] | null>(null);
+  const [draft, setDraft] = useState<QosDraft[] | null>(null);
+  const [allowLowUplinkRates, setAllowLowUplinkRates] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const data = query.data;
   const rows = (data?.pending ? null : draft) ?? data?.ports.map(display) ?? [];
   const invalid = rows.some((r) => !valid(r.ingress) || !valid(r.egress));
+  const lowUplinkRate = hasLowUplinkRate(rows);
   function edit(
     i: number,
     key: "ingress" | "egress" | "priority",
     raw: string
   ) {
+    setAllowLowUplinkRates(false);
     setDraft(
       rows.map((r, j) =>
         i === j ? { ...r, [key]: key === "priority" ? Number(raw) : raw } : r
@@ -59,17 +57,11 @@ export function SwitchQos() {
       await api.post(
         "/bmc/network/switch/qos",
         action === "test"
-          ? {
-              action,
-              ports: rows.map((r) => ({
-                ...r,
-                ingress: toKbit(r.ingress),
-                egress: toKbit(r.egress),
-              })),
-            }
+          ? qosTestBody(rows, allowLowUplinkRates)
           : { action, id: data?.id }
       );
       setDraft(null);
+      setAllowLowUplinkRates(false);
       await query.refetch();
     } catch {
       setError(true);
@@ -195,9 +187,36 @@ export function SwitchQos() {
           {t("metrics.qosUnavailable")}
         </p>
       )}
+      {data.supported && (
+        <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+          <p>{t("metrics.qosPauseWarning")}</p>
+          <code className="block break-words">
+            ethtool -A &lt;interface&gt; rx off tx off
+          </code>
+        </div>
+      )}
+      {data.supported && draft && lowUplinkRate && !data.pending && (
+        <div
+          role="alert"
+          className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100"
+        >
+          <p>{t("metrics.qosLowUplinkWarning")}</p>
+          <label className="mt-3 flex items-start gap-2 font-medium">
+            <input
+              type="checkbox"
+              disabled={busy}
+              checked={allowLowUplinkRates}
+              onChange={(event) => setAllowLowUplinkRates(event.target.checked)}
+            />
+            <span>{t("metrics.qosLowUplinkAccept")}</span>
+          </label>
+        </div>
+      )}
       {data.supported && !data.pending && (
         <Button
-          disabled={busy || !draft || invalid}
+          disabled={
+            busy || !draft || invalid || (lowUplinkRate && !allowLowUplinkRates)
+          }
           onClick={() => void send("test")}
         >
           {t("switchConfig.apply")}
