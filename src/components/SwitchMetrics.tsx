@@ -399,7 +399,7 @@ function MacTable({
   entries,
 }: {
   links: SwitchPort[];
-  entries: NonNullable<ReturnType<typeof useMacTable>["data"]>;
+  entries: NonNullable<ReturnType<typeof useMacTable>["data"]>["entries"];
 }) {
   const { t } = useTranslation();
   const [query, search] = useState("");
@@ -488,7 +488,7 @@ export function SwitchMetrics({
   const stats = usePortMetrics(view !== "macs");
   const macs = useMacTable(view === "macs");
   const query = view === "macs" ? macs : stats;
-  if (query.isError)
+  if (query.isError && !query.data)
     return (
       <button
         className="p-3 text-sm text-red-600"
@@ -516,6 +516,14 @@ export function SwitchMetrics({
     : "md:grid-cols-[1fr_2fr_2fr] lg:grid-cols-[1.1fr_2fr_2fr_1.2fr]";
   return (
     <div className="flex min-w-0 flex-col gap-3">
+      {query.isError && (
+        <button
+          className="text-left text-sm text-amber-700 dark:text-amber-300"
+          onClick={() => void query.refetch()}
+        >
+          {t("metrics.refreshFailed")} {t("metrics.refresh")}
+        </button>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
         {data && view !== "macs" && (
           <span>
@@ -541,7 +549,17 @@ export function SwitchMetrics({
         </span>
       </div>
       {view === "macs" && macs.data ? (
-        <MacTable entries={macs.data} links={links} />
+        <>
+          {macs.data.truncated && (
+            <p
+              role="status"
+              className="text-sm text-amber-700 dark:text-amber-300"
+            >
+              {t("metrics.macsTruncated")}
+            </p>
+          )}
+          <MacTable entries={macs.data.entries} links={links} />
+        </>
       ) : (
         data && (
           <>

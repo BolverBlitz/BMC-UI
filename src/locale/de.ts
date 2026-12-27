@@ -335,8 +335,21 @@ const translations = {
     noData: "Keine Daten",
     node: "Node",
     qos: "QoS & Limits",
-    ingressLimit: "Senden (Mbit/s)",
-    egressLimit: "Empfangen (Mbit/s)",
+    uploadLimit: "Upload (Mbit/s)",
+    downloadLimit: "Download (Mbit/s)",
+    qosDirections:
+      "Upload geht zum Switch, Download vom Switch weg. Ein Download am Node ist also ein Upload auf GE0 oder GE1 und umgekehrt.",
+    refreshFailed:
+      "Aktualisierung fehlgeschlagen. Die zuletzt abgerufenen Werte bleiben sichtbar.",
+    macsTruncated:
+      "Die Tabelle und die Suche sind auf die ersten 512 gelernten Adressen begrenzt.",
+    qosChanged:
+      "Die QoS-Einstellungen wurden während der Bearbeitung geändert. Prüfe die aktuellen Limits, bevor du Änderungen übernimmst.",
+    qosDiscard: "Entwurf verwerfen und aktuelle Limits laden",
+    qosExpired:
+      "Der QoS-Test ist abgelaufen oder wurde ersetzt. Prüfe die aktuellen Limits.",
+    qosConflict:
+      "Eine andere Netzwerkänderung steht aus oder der Test hat sich geändert. Prüfe den Status und versuche es erneut.",
     priority: "Priorität",
     qosUnsupported:
       "QoS-Portlimits werden von dieser Firmware noch nicht unterstützt.",

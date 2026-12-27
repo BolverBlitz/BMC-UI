@@ -469,8 +469,20 @@ const translations = {
     noData: "No data",
     node: "Node",
     qos: "QoS & limits",
-    ingressLimit: "Send (Mbit/s)",
-    egressLimit: "Receive (Mbit/s)",
+    uploadLimit: "Upload (Mbit/s)",
+    downloadLimit: "Download (Mbit/s)",
+    qosDirections:
+      "Upload goes into the switch and download goes out. A node download is an upload on GE0 or GE1, and vice versa.",
+    refreshFailed: "Refresh failed. Showing the last known values.",
+    macsTruncated:
+      "Only the first 512 learned addresses are shown. Search covers these entries only.",
+    qosChanged:
+      "The QoS policy changed while you were editing. Review the current limits before applying your changes.",
+    qosDiscard: "Discard draft and load current limits",
+    qosExpired:
+      "This QoS trial expired or was replaced. Check the current limits.",
+    qosConflict:
+      "Another network change is pending or the trial changed. Check its status and try again.",
     priority: "Priority",
     qosUnsupported: "QoS port limits are not supported by this firmware yet.",
     qosUnavailable: "QoS data is unavailable.",

@@ -326,8 +326,21 @@ const translations = {
     noData: "Geen gegevens",
     node: "Node",
     qos: "QoS en limieten",
-    ingressLimit: "Ingang · verzenden (Mbit/s)",
-    egressLimit: "Uitgang · ontvangen (Mbit/s)",
+    uploadLimit: "Upload (Mbit/s)",
+    downloadLimit: "Download (Mbit/s)",
+    qosDirections:
+      "Upload gaat naar de switch, download komt van de switch. Een download op een node is een upload op GE0 of GE1 en omgekeerd.",
+    refreshFailed:
+      "Vernieuwen mislukt. De laatst bekende waarden blijven zichtbaar.",
+    macsTruncated:
+      "De tabel en de zoekfunctie zijn beperkt tot de eerste 512 geleerde adressen.",
+    qosChanged:
+      "De QoS-instellingen zijn tijdens het bewerken gewijzigd. Controleer de huidige limieten voordat je de wijzigingen toepast.",
+    qosDiscard: "Concept verwijderen en huidige limieten laden",
+    qosExpired:
+      "De QoS-test is verlopen of vervangen. Controleer de huidige limieten.",
+    qosConflict:
+      "Er staat een andere netwerkwijziging open of de test is gewijzigd. Controleer de status en probeer het opnieuw.",
     priority: "Prioriteit",
     qosUnsupported: "QoS-poortlimieten worden nog niet ondersteund.",
     qosUnavailable: "QoS-gegevens niet beschikbaar.",

@@ -338,8 +338,21 @@ const translations = {
     noData: "Sin datos",
     node: "Nodo",
     qos: "QoS y límites",
-    ingressLimit: "Entrada · envío (Mbit/s)",
-    egressLimit: "Salida · recepción (Mbit/s)",
+    uploadLimit: "Subida (Mbit/s)",
+    downloadLimit: "Bajada (Mbit/s)",
+    qosDirections:
+      "La subida entra al switch y la bajada sale de él. Una bajada en el nodo es una subida en GE0 o GE1 y viceversa.",
+    refreshFailed:
+      "No se pudo actualizar. Se muestran los últimos valores disponibles.",
+    macsTruncated:
+      "La tabla y la búsqueda se limitan a las primeras 512 direcciones aprendidas.",
+    qosChanged:
+      "La configuración de QoS cambió durante la edición. Comprueba los límites actuales antes de aplicar los cambios.",
+    qosDiscard: "Descartar el borrador y cargar los límites actuales",
+    qosExpired:
+      "La prueba de QoS caducó o fue reemplazada. Comprueba los límites actuales.",
+    qosConflict:
+      "Hay otro cambio de red pendiente o la prueba cambió. Comprueba el estado y vuelve a intentarlo.",
     priority: "Prioridad",
     qosUnsupported: "Esta firmware aún no admite límites QoS.",
     qosUnavailable: "QoS no disponible.",

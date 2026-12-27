@@ -1,14 +1,21 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { useAxiosWithAuth } from "@/lib/api/_core";
-import { type QosPort, useQos } from "@/lib/api/metrics";
+import { bmcdMessage } from "@/lib/api/bmcdMessage";
+import { type QosState, useQos } from "@/lib/api/metrics";
 import {
   hasLowUplinkRate,
+  qosDirections,
   type QosDraft,
+  type QosPort,
   qosTestBody,
+  samePolicy,
 } from "@/lib/api/qosPolicy";
+import { isUnanswered } from "@/lib/api/requestTimeout";
 import { cn } from "@/lib/utils";
 
 function display(p: QosPort): QosDraft {
@@ -30,12 +37,20 @@ export function SwitchQos() {
   const { t } = useTranslation();
   const query = useQos(true);
   const api = useAxiosWithAuth();
-  const [draft, setDraft] = useState<QosDraft[] | null>(null);
+  const client = useQueryClient();
+  const [draft, setDraft] = useState<{
+    original: QosPort[];
+    rows: QosDraft[];
+  } | null>(null);
   const [allowLowUplinkRates, setAllowLowUplinkRates] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const data = query.data;
-  const rows = (data?.pending ? null : draft) ?? data?.ports.map(display) ?? [];
+  const rows =
+    (data?.pending ? null : draft?.rows) ?? data?.ports.map(display) ?? [];
+  const stale = Boolean(
+    draft && data && !data.pending && !samePolicy(draft.original, data.ports)
+  );
   const invalid = rows.some((r) => !valid(r.ingress) || !valid(r.egress));
   const lowUplinkRate = hasLowUplinkRate(rows);
   function edit(
@@ -43,33 +58,55 @@ export function SwitchQos() {
     key: "ingress" | "egress" | "priority",
     raw: string
   ) {
+    if (!data) return;
     setAllowLowUplinkRates(false);
-    setDraft(
-      rows.map((r, j) =>
+    setError(null);
+    setDraft({
+      original: draft?.original ?? data.ports,
+      rows: rows.map((r, j) =>
         i === j ? { ...r, [key]: key === "priority" ? Number(raw) : raw } : r
-      )
-    );
+      ),
+    });
   }
   async function send(action: "test" | "confirm" | "revert") {
+    if (!data) return;
+    const body =
+      action === "test"
+        ? draft &&
+          !stale &&
+          qosTestBody(rows, draft.original, allowLowUplinkRates)
+        : { action, id: data.id };
+    if (!body) return;
     setBusy(true);
-    setError(false);
+    setError(null);
     try {
-      await api.post(
-        "/bmc/network/switch/qos",
-        action === "test"
-          ? qosTestBody(rows, allowLowUplinkRates)
-          : { action, id: data?.id }
-      );
+      const result = await api.post<QosState>("/bmc/network/switch/qos", body);
       setDraft(null);
       setAllowLowUplinkRates(false);
+      // Keep Confirm and Revert usable even if the next poll fails.
+      if (Array.isArray(result.data?.ports)) {
+        await client.cancelQueries({ queryKey: ["switchQos"] });
+        client.setQueryData(["switchQos"], result.data);
+      } else {
+        await query.refetch();
+      }
+    } catch (reason) {
+      const status = isAxiosError(reason) ? reason.response?.status : undefined;
+      if (status === 412 || status === 428) setError(t("metrics.qosChanged"));
+      else if (status === 410 || (status === 400 && action !== "test"))
+        setError(t("metrics.qosExpired"));
+      else if (status === 409) setError(t("metrics.qosConflict"));
+      else if (isUnanswered(reason)) setError(t("ui.changeMayHaveApplied"));
+      else
+        setError(
+          reason instanceof Error ? bmcdMessage(reason) : t("ui.requestFailed")
+        );
       await query.refetch();
-    } catch {
-      setError(true);
     } finally {
       setBusy(false);
     }
   }
-  if (query.isError)
+  if (query.isError && !data)
     return (
       <p role="alert" className="text-sm text-red-700">
         {t("metrics.qosUnavailable")}
@@ -78,6 +115,11 @@ export function SwitchQos() {
   if (!data) return <p role="status">{t("metrics.loading")}</p>;
   return (
     <div className="flex flex-col gap-4">
+      {query.isError && (
+        <p role="status" className="text-sm text-amber-700 dark:text-amber-300">
+          {t("metrics.refreshFailed")}
+        </p>
+      )}
       {!data.supported && (
         <p
           role="alert"
@@ -99,6 +141,7 @@ export function SwitchQos() {
           </div>
         </div>
       )}
+      <p className="text-sm">{t("metrics.qosDirections")}</p>
       <div
         className={cn(
           "overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700",
@@ -107,8 +150,9 @@ export function SwitchQos() {
       >
         <div className="hidden gap-3 bg-neutral-50 px-4 py-3 text-xs font-semibold md:grid md:grid-cols-[1fr_1fr_1fr_0.7fr] dark:bg-neutral-800">
           <span>{t("metrics.port")}</span>
-          <span>{t("metrics.ingressLimit")}</span>
-          <span>{t("metrics.egressLimit")}</span>
+          {qosDirections.map(({ field, label }) => (
+            <span key={field}>{t(label)}</span>
+          ))}
           <span>{t("metrics.priority")}</span>
         </div>
         {rows.map((r, i) => (
@@ -119,48 +163,31 @@ export function SwitchQos() {
             <span className="col-span-3 font-semibold md:col-span-1">
               {name(r.name)}
             </span>
-            <label className="flex min-w-0 flex-col gap-1">
-              <span className="text-xs break-words md:hidden">
-                {t("metrics.ingressLimit")}
-              </span>
-              <input
-                aria-label={name(r.name) + " " + t("metrics.ingressLimit")}
-                aria-invalid={!valid(r.ingress)}
-                className={cn(
-                  field,
-                  !valid(r.ingress) && "border-red-500 ring-1 ring-red-500"
-                )}
-                disabled={!data.supported || busy || data.pending}
-                min="0"
-                max="1000"
-                step="any"
-                type="number"
-                value={r.ingress}
-                onChange={(e) => edit(i, "ingress", e.target.value)}
-                placeholder={t("metrics.unlimited")}
-              />
-            </label>
-            <label className="flex min-w-0 flex-col gap-1">
-              <span className="text-xs break-words md:hidden">
-                {t("metrics.egressLimit")}
-              </span>
-              <input
-                aria-label={name(r.name) + " " + t("metrics.egressLimit")}
-                aria-invalid={!valid(r.egress)}
-                className={cn(
-                  field,
-                  !valid(r.egress) && "border-red-500 ring-1 ring-red-500"
-                )}
-                disabled={!data.supported || busy || data.pending}
-                min="0"
-                max="1000"
-                step="any"
-                type="number"
-                value={r.egress}
-                onChange={(e) => edit(i, "egress", e.target.value)}
-                placeholder={t("metrics.unlimited")}
-              />
-            </label>
+            {qosDirections.map(({ field: direction, label: key }) => {
+              const label = t(key);
+              const value = r[direction];
+              return (
+                <label key={direction} className="flex min-w-0 flex-col gap-1">
+                  <span className="text-xs break-words md:hidden">{label}</span>
+                  <input
+                    aria-label={name(r.name) + " " + label}
+                    aria-invalid={!valid(value)}
+                    className={cn(
+                      field,
+                      !valid(value) && "border-red-500 ring-1 ring-red-500"
+                    )}
+                    disabled={!data.supported || busy || data.pending || stale}
+                    min="0"
+                    max="1000"
+                    step="any"
+                    type="number"
+                    value={value}
+                    onChange={(e) => edit(i, direction, e.target.value)}
+                    placeholder={t("metrics.unlimited")}
+                  />
+                </label>
+              );
+            })}
             <label className="flex min-w-0 flex-col gap-1">
               <span className="text-xs break-words md:hidden">
                 {t("metrics.priority")}
@@ -168,7 +195,7 @@ export function SwitchQos() {
               <select
                 aria-label={name(r.name) + " " + t("metrics.priority")}
                 className={field}
-                disabled={!data.supported || busy || data.pending}
+                disabled={!data.supported || busy || data.pending || stale}
                 value={r.priority}
                 onChange={(e) => edit(i, "priority", e.target.value)}
               >
@@ -182,10 +209,29 @@ export function SwitchQos() {
           </div>
         ))}
       </div>
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {t("metrics.qosUnavailable")}
-        </p>
+      {stale ? (
+        <div
+          role="alert"
+          className="space-y-2 text-sm text-amber-800 dark:text-amber-200"
+        >
+          <p>{t("metrics.qosChanged")}</p>
+          <Button
+            disabled={busy}
+            onClick={() => {
+              setDraft(null);
+              setAllowLowUplinkRates(false);
+              setError(null);
+            }}
+          >
+            {t("metrics.qosDiscard")}
+          </Button>
+        </div>
+      ) : (
+        error && (
+          <p role="alert" className="text-sm text-red-700">
+            {error}
+          </p>
+        )
       )}
       {data.supported && (
         <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
@@ -195,7 +241,7 @@ export function SwitchQos() {
           </code>
         </div>
       )}
-      {data.supported && draft && lowUplinkRate && !data.pending && (
+      {data.supported && draft && !stale && lowUplinkRate && !data.pending && (
         <div
           role="alert"
           className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100"
@@ -215,7 +261,11 @@ export function SwitchQos() {
       {data.supported && !data.pending && (
         <Button
           disabled={
-            busy || !draft || invalid || (lowUplinkRate && !allowLowUplinkRates)
+            busy ||
+            !draft ||
+            stale ||
+            invalid ||
+            (lowUplinkRate && !allowLowUplinkRates)
           }
           onClick={() => void send("test")}
         >

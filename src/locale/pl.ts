@@ -335,8 +335,21 @@ const translations = {
     noData: "Brak danych",
     node: "Węzeł",
     qos: "QoS i limity",
-    ingressLimit: "Wejście · wysyłanie (Mbit/s)",
-    egressLimit: "Wyjście · odbieranie (Mbit/s)",
+    uploadLimit: "Wysyłanie (Mbit/s)",
+    downloadLimit: "Pobieranie (Mbit/s)",
+    qosDirections:
+      "Wysyłanie oznacza ruch do przełącznika, a pobieranie ruch z przełącznika. Pobieranie na węźle to wysyłanie na GE0 lub GE1 i odwrotnie.",
+    refreshFailed:
+      "Odświeżanie nie powiodło się. Widoczne są ostatnie znane wartości.",
+    macsTruncated:
+      "Tabela i wyszukiwanie obejmują tylko pierwsze 512 poznanych adresów.",
+    qosChanged:
+      "Ustawienia QoS zmieniły się podczas edycji. Sprawdź bieżące limity przed zastosowaniem zmian.",
+    qosDiscard: "Odrzuć wersję roboczą i wczytaj bieżące limity",
+    qosExpired:
+      "Test QoS wygasł lub został zastąpiony. Sprawdź bieżące limity.",
+    qosConflict:
+      "Inna zmiana sieci oczekuje na zatwierdzenie lub test się zmienił. Sprawdź stan i spróbuj ponownie.",
     priority: "Priorytet",
     qosUnsupported: "Limity QoS nie są jeszcze obsługiwane.",
     qosUnavailable: "Dane QoS niedostępne.",

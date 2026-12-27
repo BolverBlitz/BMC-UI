@@ -1,16 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAxiosWithAuth } from "./_core";
+import type { QosPort } from "./qosPolicy";
 import { measure, type Reading, type Sample } from "./trafficHistory";
 
 export type { Counters, Rate } from "./trafficHistory";
 
-export interface QosPort {
-  name: string;
-  ingress: number;
-  egress: number;
-  priority: number;
-}
 export interface QosState {
   supported: boolean;
   ports: QosPort[];
@@ -56,7 +51,7 @@ export function useMacTable(enabled: boolean) {
     queryKey: ["switchMacs"],
     enabled,
     queryFn: async ({ signal }) => {
-      const { data } = await api.get<{ entries: Mac[] }>(
+      const { data } = await api.get<{ entries: Mac[]; truncated?: boolean }>(
         "/bmc/network/switch/macs",
         {
           timeout: 6500,
@@ -64,7 +59,7 @@ export function useMacTable(enabled: boolean) {
         }
       );
       if (!Array.isArray(data.entries)) throw Error("macs");
-      return data.entries;
+      return data;
     },
     refetchInterval: 20000,
     retry: false,
