@@ -26,7 +26,7 @@ export function Switch() {
       <Tabs defaultValue="ports" className="min-w-0 gap-4">
         <TabsList
           aria-label={t("switchConfig.title")}
-          className="h-auto max-w-full flex-wrap justify-start gap-1"
+          className="max-w-full flex-wrap justify-start gap-1 group-data-horizontal/tabs:h-auto *:data-[slot=tabs-trigger]:h-auto"
         >
           <TabsTrigger value="ports">{t("metrics.portSettings")}</TabsTrigger>
           {diagnostics.map((view) => (
